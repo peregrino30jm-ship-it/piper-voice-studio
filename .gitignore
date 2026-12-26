@@ -1,0 +1,42 @@
+# Secrets & local session state
+hf_token.txt
+session_config.json
+.env
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+venv-linux/
+.venv/
+
+# Auto-downloaded binaries & external repos
+ffmpeg.exe
+piper_bin/
+fish-speech/
+qwen-tts/venv/
+qwen-tts/checkpoints/
+qwen-tts/test_qwen_clone.py
+
+# Heavy models, checkpoints & audio files
+*.ckpt
+*.pth
+*.pt
+*.onnx
+*.onnx.json
+*.safetensors
+*.bin
+*.wav
+*.mp3
+*.flac
+*.ogg
+
+# Personal tests, datasets & conversation logs
+_test_*/
+pruebas_karaoke*/
+1rambo_*
+1Texto*
+300_frases_rambo.txt
+Conversacion_Completa_Proyecto.md
+*.log
