@@ -317,6 +317,15 @@ class PiperStudioApp(ctk.CTk):
             return
         set_language(code)
         self._save_session_config()
+        # Si la ventana de Qwen3-TTS Studio está abierta e inactiva, cerrarla para que al reabrirse cargue el nuevo idioma
+        fw = getattr(self, "fish_window", None)
+        if fw is not None:
+            try:
+                if fw.winfo_exists() and not fw.runner.is_running:
+                    fw.destroy()
+                    self.fish_window = None
+            except Exception:
+                pass
         # Guardar pestaña activa y reconstruir UI con el nuevo idioma
         tab_names = [self._tab_names[i] for i in range(4)] if hasattr(self, "_tab_names") else []
         current_name = self.tabview.get() if hasattr(self, "tabview") else ""

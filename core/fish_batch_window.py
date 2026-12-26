@@ -13,6 +13,7 @@ from tkinter import filedialog, messagebox
 import customtkinter as ctk
 
 from core.fish_batch_runner import FishBatchRunner, ENGINE_MODELS
+from core.i18n import t
 from core.sound_notifier import play_victory_fanfare
 
 DEFAULT_WORKSPACE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -29,7 +30,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         self.runner = FishBatchRunner()
         self.on_dataset_ready = on_dataset_ready
 
-        self.title("Qwen3-TTS Studio • Generador Autónomo de Dataset de Voces")
+        self.title(t("qwen_win_title"))
         self.geometry("1200x850")
         self.minsize(980, 680)
 
@@ -90,7 +91,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         lbl_title = ctk.CTkLabel(
             title_box,
-            text="QWEN3-TTS STUDIO • GENERADOR AUTÓNOMO DE DATASETS",
+            text=t("qwen_win_header"),
             font=ctk.CTkFont(family="Segoe UI", size=21, weight="bold"),
             text_color="#818cf8",
         )
@@ -98,7 +99,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         lbl_sub = ctk.CTkLabel(
             title_box,
-            text="Clona la voz de referencia con Qwen3-TTS y genera automáticamente los 300 audios + metadata.csv en GPU NVIDIA",
+            text=t("qwen_win_subtitle"),
             font=ctk.CTkFont(family="Segoe UI", size=13),
             text_color="#94a3b8",
         )
@@ -106,7 +107,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         self.status_badge = ctk.CTkLabel(
             header_frame,
-            text="[ ● LISTO PARA GENERAR ]",
+            text=t("qwen_badge_ready"),
             font=ctk.CTkFont(family="Segoe UI", size=13, weight="bold"),
             fg_color="#334155",
             corner_radius=6,
@@ -135,7 +136,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             left_frame,
-            text="1. Configuración de Voz y Salida",
+            text=t("qwen_sec1_title"),
             font=ctk.CTkFont(size=15, weight="bold"),
             text_color="#38bdf8",
         ).pack(anchor="w", padx=14, pady=(10, 6))
@@ -151,7 +152,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         col_engine.grid(row=0, column=0, sticky="ew", padx=(0, 6), pady=(0, 6))
         ctk.CTkLabel(
             col_engine,
-            text="Motor de Generación de Voz:",
+            text=t("qwen_lbl_engine"),
             font=ctk.CTkFont(weight="bold", size=12),
         ).pack(anchor="w", pady=(0, 2))
         self.menu_engine = ctk.CTkOptionMenu(
@@ -168,7 +169,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         col_voice.grid(row=0, column=1, sticky="ew", padx=(6, 0), pady=(0, 6))
         ctk.CTkLabel(
             col_voice,
-            text="Nombre identificador (minúsculas, ej: chiquito):",
+            text=t("qwen_lbl_voice_name"),
             font=ctk.CTkFont(weight="bold", size=12),
         ).pack(anchor="w", pady=(0, 2))
         self.entry_voice_name = ctk.CTkEntry(
@@ -183,7 +184,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         col_ref.grid(row=1, column=0, sticky="ew", padx=(0, 6), pady=(0, 6))
         ctk.CTkLabel(
             col_ref,
-            text="Audio WAV de Referencia (10-20s):",
+            text=t("qwen_lbl_ref_audio"),
             font=ctk.CTkFont(weight="bold", size=12),
         ).pack(anchor="w", pady=(0, 2))
         ref_box = ctk.CTkFrame(col_ref, fg_color="transparent")
@@ -196,7 +197,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         self.entry_ref_audio.pack(side="left", fill="x", expand=True, padx=(0, 4))
         ctk.CTkButton(
             ref_box,
-            text="Examinar...",
+            text=t("btn_browse"),
             width=82,
             command=self._on_browse_ref_audio,
         ).pack(side="right")
@@ -205,7 +206,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         col_out.grid(row=1, column=1, sticky="ew", padx=(6, 0), pady=(0, 6))
         ctk.CTkLabel(
             col_out,
-            text="Carpeta de Salida (300 Audios + metadata):",
+            text=t("qwen_lbl_out_dir"),
             font=ctk.CTkFont(weight="bold", size=12),
         ).pack(anchor="w", pady=(0, 2))
         out_box = ctk.CTkFrame(col_out, fg_color="transparent")
@@ -218,7 +219,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         self.entry_output_dir.pack(side="left", fill="x", expand=True, padx=(0, 4))
         ctk.CTkButton(
             out_box,
-            text="Examinar...",
+            text=t("btn_browse"),
             width=82,
             command=self._on_browse_output_dir,
         ).pack(side="right")
@@ -228,13 +229,13 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         row_ref_text.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(0, 6))
         ctk.CTkLabel(
             row_ref_text,
-            text="Texto dicho en el Audio de Referencia (Opcional pero recomendado):",
+            text=t("qwen_lbl_ref_text"),
             font=ctk.CTkFont(weight="bold", size=12),
         ).pack(anchor="w", pady=(0, 2))
         self.entry_ref_text = ctk.CTkEntry(
             row_ref_text,
             textvariable=self.ref_text_var,
-            placeholder_text="Escribe exactamente lo que dice el audio de referencia...",
+            placeholder_text=t("qwen_ph_ref_text"),
         )
         self.entry_ref_text.pack(fill="x")
 
@@ -242,7 +243,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         chk_box.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(2, 6))
         self.chk_overwrite = ctk.CTkCheckBox(
             chk_box,
-            text="Sobreescribir audios existentes (Desmarcado permite reanudar si se interrumpió)",
+            text=t("qwen_chk_overwrite"),
             variable=self.overwrite_var,
             font=ctk.CTkFont(size=11),
         )
@@ -257,7 +258,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         self.btn_generate = ctk.CTkButton(
             actions_box,
-            text="🚀 Iniciar Generación",
+            text=t("qwen_btn_start"),
             font=ctk.CTkFont(weight="bold", size=13),
             fg_color="#16a34a",
             hover_color="#15803d",
@@ -268,7 +269,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         self.btn_cancel = ctk.CTkButton(
             actions_box,
-            text="🛑 Cancelar",
+            text=t("qwen_btn_cancel"),
             font=ctk.CTkFont(weight="bold", size=13),
             fg_color="#dc2626",
             hover_color="#b91c1c",
@@ -280,7 +281,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         self.btn_load_to_piper = ctk.CTkButton(
             actions_box,
-            text="➡️ Cargar en Piper Studio",
+            text=t("qwen_btn_load_piper"),
             font=ctk.CTkFont(weight="bold", size=13),
             fg_color="#0284c7",
             hover_color="#0369a1",
@@ -300,14 +301,14 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             header_bar,
-            text="2. Cajón de Frases (300 frases recomendadas)",
+            text=t("qwen_sec2_title"),
             font=ctk.CTkFont(size=15, weight="bold"),
             text_color="#a78bfa",
         ).pack(side="left")
 
         self.badge_count = ctk.CTkLabel(
             header_bar,
-            text="0 frases detectadas",
+            text=t("qwen_count_zero"),
             font=ctk.CTkFont(size=12, weight="bold"),
             fg_color="#334155",
             corner_radius=6,
@@ -323,7 +324,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         ctk.CTkButton(
             toolbar,
-            text="📂 Cargar archivo .txt",
+            text=t("qwen_btn_load_txt"),
             width=150,
             height=30,
             fg_color="#475569",
@@ -333,7 +334,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         ctk.CTkButton(
             toolbar,
-            text="📋 Pegar del Portapapeles",
+            text=t("qwen_btn_paste"),
             width=170,
             height=30,
             fg_color="#6366f1",
@@ -343,7 +344,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         ctk.CTkButton(
             toolbar,
-            text="🗑️ Limpiar",
+            text=t("qwen_btn_clear"),
             width=90,
             height=30,
             fg_color="#991b1b",
@@ -378,7 +379,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         self.lbl_progress_num = ctk.CTkLabel(
             stats_frame,
-            text="Progreso: 0 / 300 (0%)",
+            text=t("qwen_stat_progress", cur=0, total=300, pct=0),
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color="#e2e8f0",
         )
@@ -386,7 +387,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         self.lbl_current_file = ctk.CTkLabel(
             stats_frame,
-            text="Archivo actual: Ninguno",
+            text=t("qwen_stat_file_none"),
             font=ctk.CTkFont(size=12),
             text_color="#94a3b8",
         )
@@ -394,7 +395,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         self.lbl_speed = ctk.CTkLabel(
             stats_frame,
-            text="Velocidad: -",
+            text=t("qwen_stat_speed", speed="-"),
             font=ctk.CTkFont(size=12),
             text_color="#94a3b8",
         )
@@ -402,7 +403,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         self.lbl_eta = ctk.CTkLabel(
             stats_frame,
-            text="Tiempo transcurrido: 00:00 • ETA: -",
+            text=t("qwen_stat_eta_init"),
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color="#38bdf8",
         )
@@ -449,15 +450,15 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         count = len(sentences)
 
         if count >= 300:
-            badge_text = f"✓ {count} / 300 frases listas"
+            badge_text = t("qwen_count_ready", count=count)
             badge_color = "#065f46"  # Verde oscuro
             text_color = "#6ee7b7"
         elif count > 0:
-            badge_text = f"{count} / 300 frases"
+            badge_text = t("qwen_count_partial", count=count)
             badge_color = "#854d0e"  # Amarillo oscuro
             text_color = "#fde047"
         else:
-            badge_text = "0 frases detectadas"
+            badge_text = t("qwen_count_zero")
             badge_color = "#334155"  # Gris
             text_color = "#cbd5e1"
 
@@ -532,7 +533,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         self._bring_to_front()
 
     def _on_clear_text(self):
-        if messagebox.askyesno("Limpiar", "¿Deseas borrar todo el texto del cajón de frases?", parent=self):
+        if messagebox.askyesno(t("qwen_dlg_clear_title"), t("qwen_dlg_clear_msg"), parent=self):
             self.txt_sentences.delete("1.0", "end")
             self._update_sentence_count()
         self._bring_to_front()
@@ -557,8 +558,8 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         # Validaciones previas
         if not ref_audio or not os.path.isfile(ref_audio):
             messagebox.showerror(
-                "Audio de Referencia Requerido",
-                "Por favor selecciona un archivo de audio WAV de referencia válido.",
+                t("qwen_dlg_ref_req_title"),
+                t("qwen_dlg_ref_req_msg"),
                 parent=self,
             )
             self._bring_to_front()
@@ -566,8 +567,8 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         if not voice_name:
             messagebox.showerror(
-                "Nombre Requerido",
-                "Por favor especifica un nombre identificador para la voz (ej: chiquito).",
+                t("qwen_dlg_name_req_title"),
+                t("qwen_dlg_name_req_msg"),
                 parent=self,
             )
             self._bring_to_front()
@@ -575,8 +576,8 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         if not sentences:
             messagebox.showerror(
-                "Frases Requeridas",
-                "El cajón de frases está vacío. Pega tus 300 frases o carga un archivo .txt.",
+                t("qwen_dlg_lines_req_title"),
+                t("qwen_dlg_lines_req_msg"),
                 parent=self,
             )
             self._bring_to_front()
@@ -584,9 +585,8 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
         if len(sentences) < 300:
             if not messagebox.askyesno(
-                "Cantidad de Frases",
-                f"Has ingresado {len(sentences)} frases (se recomiendan exactamente 300 para Piper TTS).\n\n"
-                "¿Deseas continuar generando solo con estas frases?",
+                t("qwen_dlg_lines_cnt_title"),
+                t("qwen_dlg_lines_cnt_msg", count=len(sentences)),
                 parent=self,
             ):
                 self._bring_to_front()
@@ -600,7 +600,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         self.btn_cancel.configure(state="normal")
         self.btn_load_to_piper.configure(state="disabled")
         self.status_badge.configure(
-            text="[ ⚙️ GENERANDO AUDIOS EN GPU ]",
+            text=t("qwen_badge_running"),
             fg_color="#0369a1",
             text_color="#e0f2fe",
         )
@@ -637,7 +637,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         if not started:
             self._reset_buttons()
             self.status_badge.configure(
-                text="[ ✕ ERROR AL INICIAR ]",
+                text=t("qwen_badge_start_err"),
                 fg_color="#991b1b",
                 text_color="#fecaca",
             )
@@ -651,9 +651,9 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
         self.progress_bar.set(frac)
 
         pct = int(frac * 100)
-        self.lbl_progress_num.configure(text=f"Progreso: {current} / {total} ({pct}%)")
-        self.lbl_current_file.configure(text=f"Archivo: {filename}")
-        self.lbl_speed.configure(text=f"Velocidad: {speed_str}")
+        self.lbl_progress_num.configure(text=t("qwen_stat_progress", cur=current, total=total, pct=pct))
+        self.lbl_current_file.configure(text=t("qwen_stat_file", name=filename))
+        self.lbl_speed.configure(text=t("qwen_stat_speed", speed=speed_str))
 
         # Formatear tiempo transcurrido
         elap_min = int(elapsed_sec // 60)
@@ -668,12 +668,12 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
             rem_s = int(rem_sec % 60)
             eta_str = f"ETA: ~{rem_min:02d}:{rem_s:02d}"
         elif current >= total:
-            eta_str = "¡Completado!"
+            eta_str = t("qwen_eta_done")
         else:
-            eta_str = "ETA: Calculando..."
+            eta_str = t("qwen_eta_calc")
 
-        self.lbl_eta.configure(text=f"Transcurrido: {elap_str} • {eta_str}")
-        self.status_badge.configure(text=f"[ ⚙️ GENERANDO {current}/{total} ({pct}%) ]")
+        self.lbl_eta.configure(text=t("qwen_stat_eta", elap=elap_str, eta=eta_str))
+        self.status_badge.configure(text=t("qwen_badge_progress", cur=current, total=total, pct=pct))
 
     def _on_batch_finished(self, success: bool, message: str, output_dir: str):
         self.after(0, self._finish_ui_main_thread, success, message, output_dir)
@@ -685,7 +685,7 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
             self.current_completed_dir = output_dir
             self.progress_bar.set(1.0)
             self.status_badge.configure(
-                text="[ ✓ DATASET GENERADO CON ÉXITO ]",
+                text=t("qwen_badge_done"),
                 fg_color="#15803d",
                 text_color="#dcfce7",
             )
@@ -700,9 +700,8 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
 
             # Notificar al usuario y preguntar si desea cargar directamente en Piper Studio
             resp = messagebox.askyesno(
-                "¡Generación Completada!",
-                f"Se han generado correctamente los audios y el archivo metadata.csv en:\n{output_dir}\n\n"
-                "¿Deseas cargar este dataset automáticamente en Piper Studio para verificarlo y limpiarlo?",
+                t("qwen_dlg_done_title"),
+                t("qwen_dlg_done_msg", dir=output_dir),
                 parent=self,
             )
             if resp:
@@ -711,17 +710,17 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
                 self._bring_to_front()
         else:
             self.status_badge.configure(
-                text="[ ✕ GENERACIÓN DETENIDA/ERROR ]",
+                text=t("qwen_badge_err"),
                 fg_color="#991b1b",
                 text_color="#fecaca",
             )
             self._append_log(f"[INFO] Proceso finalizado: {message}")
             if not self.runner._cancel_requested:
-                messagebox.showerror("Error en Generación", f"No se pudo completar el lote:\n{message}", parent=self)
+                messagebox.showerror(t("qwen_dlg_err_title"), t("qwen_dlg_err_msg", msg=message), parent=self)
             self._bring_to_front()
 
     def _on_cancel_generation(self):
-        if messagebox.askyesno("Cancelar", "¿Estás seguro de que deseas detener la generación en curso?", parent=self):
+        if messagebox.askyesno(t("qwen_dlg_cancel_title"), t("qwen_dlg_cancel_msg"), parent=self):
             self._append_log("[INFO] Cancelando generación...")
             self.runner.cancel()
             self._reset_buttons()
@@ -747,8 +746,8 @@ class FishBatchStudioWindow(ctk.CTkToplevel):
     def _on_close(self):
         if self.runner.is_running:
             if not messagebox.askyesno(
-                "Generador en Ejecución",
-                "Hay una generación de audios en curso. Si cierras la ventana, el proceso se detendrá.\n¿Deseas salir?",
+                t("qwen_dlg_close_title"),
+                t("qwen_dlg_close_msg"),
                 parent=self,
             ):
                 self._bring_to_front()
