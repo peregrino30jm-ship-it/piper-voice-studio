@@ -1,118 +1,120 @@
 # 🎙️ Piper Voice Studio (Qwen3-TTS + Piper TTS)
 
-Aplicación de escritorio para Windows diseñada para **clonar y entrenar voces neuronales personalizadas** en formato **Piper TTS (`.onnx`)** con aceleración GPU NVIDIA RTX, lista para inferencia ultrarrápida en CPU (< 1 s por frase).
+An all-in-one Windows desktop application to **clone and train custom neural voices** in **Piper TTS (`.onnx`)** format with NVIDIA RTX GPU acceleration, built for ultra-fast local CPU inference (< 1 s per phrase).
 
-Incluye:
-- **Instalación y puesta a punto automática** adaptada a tu tarjeta gráfica NVIDIA (RTX 2000 / 3000 / 4000 / 5000).
-- **Generación autónoma de los 300 audios de entrenamiento** mediante **Qwen3-TTS (`1.7B-Base` / `0.6B-Base`)** o Fish Speech / OpenAudio S1-mini.
-- **Limpieza automática de silencios y normalización** (FFmpeg 22.050 Hz Mono PCM 16-bit).
-- **Entrenamiento (Fine-Tuning) en WSL 2** con soporte para **8 idiomas/modelos base** bajo demanda (`es`, `en-us`, `en-gb`, `pt-br`, `fr`, `de`, `it`, `zh`).
-- **Exportación a `.onnx` y banco de pruebas acústicas** en tiempo real.
-- **Interfaz multilingüe**: Español, English, Português, Français, Deutsch y 中文 (简体).
-
----
-
-## 📋 Requisitos Previos
-
-Solo necesitas:
-1. **Sistema Operativo**: Windows 10 (actualizado) o Windows 11 (64-bit).
-2. **Tarjeta Gráfica**: NVIDIA **GeForce RTX** (mínimo 6–8 GB VRAM recomendados; la app ajusta el `batch_size` y CUDA automáticamente según tu GPU).
-3. **Drivers NVIDIA** actualizados en Windows.
-4. **Espacio libre en disco**: Al menos **15 GB libres** para entornos virtuales y modelos.
-
-Todo lo demás (**Python 3.11**, **CustomTkinter**, **FFmpeg**, **Piper Runtime**, **Qwen3-TTS**, **WSL 2 con Ubuntu**, **PyTorch CUDA** y **monotonic_align**) se descarga e instala automáticamente al abrir la app.
-- Si tu equipo no tenía **WSL 2** activado, Windows te pedirá permiso de Administrador (UAC) y, como máximo, **1 reinicio** para habilitar la virtualización.
-- *Solución rápida si Ubuntu quedó en WSL 1*: ejecuta en PowerShell (Administrador) `wsl --update` y `wsl --set-version Ubuntu 2` (en Windows 10, si pide actualizar el kernel, usa `https://aka.ms/wsl2kernel`).
+### Key Features
+- **1-click adaptive auto-setup**: Detects your NVIDIA GPU (RTX 2000 / 3000 / 4000 / 5000) and automatically installs matching CUDA/PyTorch wheels, Python 3.11, WSL 2, and all dependencies.
+- **Autonomous 300-audio dataset generator**: Uses **Qwen3-TTS (`1.7B-Base` / `0.6B-Base`)** (or Fish Speech / OpenAudio S1-mini) from a single 10–30 s reference clip, with safe resume support.
+- **Automatic silence trimming & normalization**: Converts clips to **22.05 kHz Mono PCM 16-bit** via FFmpeg and validates `metadata.csv`.
+- **WSL 2 fine-tuning in 8 languages (on demand)**: Official Piper `medium` base checkpoints for `es`, `en-us`, `en-gb`, `pt-br`, `fr`, `de`, `it`, and `zh` — downloaded only when needed.
+- **ONNX export & live acoustic test bench**: Export checkpoints to `.onnx` + `.onnx.json` and tune speed, articulation, and pauses directly in the app.
+- **Multilingual UI (6 languages)**: Spanish (default), English, Portuguese, French, German, and Chinese (Simplified).
 
 ---
 
-## 🚀 Inicio Rápido y Primera Instalación
+## 📋 Requirements
 
-1. Descarga o clona este repositorio en una carpeta sin caracteres especiales (por ejemplo `C:\Proyectos\Piper-Voice-Studio`).
-2. Ejecuta **`iniciar_piper_studio.bat`** (o `python app.py`).
-   - El lanzador instalará `customtkinter` automáticamente si falta.
-3. **Primera puesta a punto automática (Pestaña `1. Diagnóstico de Entorno`)**:
-   - La app detectará tu GPU NVIDIA, VRAM y entorno WSL 2.
-   - Al detectar componentes pendientes, aparecerá el **Asistente de Puesta a Punto**. Pulsa **Sí** (o el botón naranja **🚀 Descargar e Instalar Todo Automáticamente**).
-   - Se te preguntará qué **Modelo Base de idioma** quieres descargar ahora (ocupa ~750 MB y tarda entre 1 y 5 minutos según tu conexión). Puedes elegir uno o pulsar *Omitir por ahora* para descargarlo más tarde bajo demanda en la pestaña de Entrenamiento.
-   - El instalador descargará y configurará automáticamente:
-     - `ffmpeg.exe` y `piper_bin/piper.exe` (Windows).
-     - Python 3.11 aislado + entorno `qwen-tts/venv` con PyTorch CUDA.
-     - Repositorio de Piper, `venv-linux` con PyTorch CUDA (`cu118`/`cu124`), parches de compatibilidad y compilación C++ de `monotonic_align` en WSL 2.
-   - Cuando termine, sonará una **fanfarria de finalización** y los **13 componentes** aparecerán en verde (`✔ OK`) con el resumen operativo en la terminal derecha.
+You only need:
+1. **Operating System**: Windows 10 (up to date) or Windows 11 (64-bit).
+2. **Graphics Card**: NVIDIA **GeForce RTX** (6–8 GB+ VRAM recommended; `batch_size` and CUDA wheels are tuned automatically).
+3. **NVIDIA Drivers** installed and up to date on Windows.
+4. **Free Disk Space**: At least **15 GB free** for virtual environments and model weights.
+
+Everything else (**Python 3.11**, **CustomTkinter**, **FFmpeg**, **Piper Runtime**, **Qwen3-TTS**, **WSL 2 with Ubuntu**, **PyTorch CUDA**, and **`monotonic_align`**) is downloaded and configured automatically on first launch.
+- If **WSL 2** is not enabled yet on your PC, Windows will show a UAC Administrator prompt and may require **at most 1 reboot** to enable virtualization.
+- *Troubleshooting tip if Ubuntu is stuck on WSL 1*: run `wsl --update` and `wsl --set-version Ubuntu 2` in PowerShell as Administrator (on Windows 10, if a kernel update is required, install Microsoft's official package from `https://aka.ms/wsl2kernel` and run `wsl --set-version Ubuntu 2` again).
 
 ---
 
-## 🧭 Manual Completo del Flujo de Trabajo
+## 🚀 Quick Start & First-Time Setup
 
-### Paso 1: Generar los 300 Audios de la Voz (Pestaña `2. Dataset y Limpieza`)
+1. Clone or download this repository into a folder without special characters (e.g., `C:\Proyectos\Piper-Voice-Studio`).
+2. Run **`iniciar_piper_studio.bat`** (or `python app.py`).
+   - The launcher automatically installs Python 3.11.9 and `customtkinter` if missing.
+3. **First-time automatic setup (Tab `1. Environment Diagnostics`)**:
+   - The app detects your NVIDIA GPU, VRAM, and WSL 2 status.
+   - When pending components are found, the **Setup Assistant** pops up. Click **Yes** (or the orange **🚀 Download & Install Everything Automatically** button).
+   - You will be asked which **language base model** to download now (~750 MB, ~1–5 minutes depending on your connection). You can pick one now or click *Skip for now* to download it on demand later from the Training tab.
+   - The installer automatically sets up:
+     - `ffmpeg.exe` and `piper_bin/piper.exe` (Windows).
+     - Isolated Python 3.11 + `qwen-tts/venv` with PyTorch CUDA.
+     - Piper repository, `venv-linux` with hardware-matched PyTorch CUDA (`cu118`/`cu124`), compatibility patches, and the compiled `monotonic_align` C++ extension in WSL 2.
+   - Once finished, a **victory fanfare** plays and all **13 components** turn green (`✔ OK`) with a ready summary in the right-hand terminal.
 
-Para entrenar una voz natural sin que suene robótica, Piper necesita un dataset de **300 audios cortos** (~25–30 minutos netos) acompañados de un archivo `metadata.csv`.
-
-#### 1.1. Prepara tu audio de referencia
-- Consigue un clip limpio de la voz que quieres clonar de entre **10 y 30 segundos** (sin música de fondo, sin eco y sin cortes bruscos).
-- Formato recomendado: `.wav` mono PCM 16-bit (22.050 Hz o 44.100 Hz).
-- Anota la **transcripción exacta** (palabra por palabra, con puntuación) de lo que dice ese audio de referencia.
-
-#### 1.2. Abre el Generador de Audios (Qwen3-TTS Studio)
-1. En la pestaña **2. Dataset y Limpieza**, pulsa **🎙️ Crear Audios con Qwen3 / Fish Speech**.
-2. Configura los campos del panel izquierdo:
-   - **Motor**: Deja **`Qwen3-TTS 1.7B (Máxima Calidad)`** (usa ~4,7 GB VRAM; si tu GPU tiene menos memoria o buscas más velocidad, usa `Qwen3-TTS 0.6B`). *La primera vez descarga el modelo de HuggingFace automáticamente sin necesidad de token.*
-   - **Nombre identificador de la voz**: Escribe un nombre corto sin tildes ni caracteres raros (ej: `mi_locutor`).
-   - **Audio de referencia**: Selecciona tu `.wav` limpio de 10–30 segundos.
-   - **Carpeta de salida**: Se autocompleta (ej: `...\Voz mi_locutor`). Puedes cambiarla si lo prefieres.
-   - **Texto del audio de referencia**: Pega la transcripción exacta de tu audio de referencia.
-3. **Carga las 300 frases** en el panel derecho:
-   - Puedes usar la plantilla incluida **`300_frases_entrenamiento.txt`** (o crear tu propio `.txt` en UTF-8 con 1 frase por línea en el idioma que vayas a entrenar).
-4. Pulsa **▶ Iniciar Generación**.
-   - El proceso genera los 300 archivos `.wav` y crea automáticamente `metadata.csv`.
-   - **Reanudación segura**: si se interrumpe a medias, vuelve a pulsar **Iniciar Generación** sin marcar *"Sobrescribir"*. Saltará los `.wav` ya creados y continuará donde lo dejó.
-   - Al terminar, sonará la fanfarria y podrás cargar el dataset directamente en la pestaña 2.
+> **Tip:** You can switch the interface language at any time from the **`🌐 Language:`** dropdown in the top-right corner of the header.
 
 ---
 
-### Paso 2: Validar y Limpiar Silencios (Pestaña `2. Dataset y Limpieza`)
+## 🧭 Step-by-Step Workflow Manual
 
-1. Selecciona la carpeta donde se guardaron los 300 audios y `metadata.csv`.
-2. Pulsa **Verificar Dataset** para confirmar que no faltan audios ni hay errores de formato en `metadata.csv`.
-3. Pulsa **Iniciar Limpieza de Audios**:
-   - Convierte todos los `.wav` listados en `metadata.csv` a **22.050 Hz, Mono, PCM 16-bit** y recorta silencios muertos al inicio y final mediante FFmpeg.
-   - Guarda el resultado en la subcarpeta `limpios/` y excluye automáticamente cualquier audio de referencia para evitar avisos de archivos sobrantes.
+### Step 1: Generate the 300 Training Audios (Tab `2. Dataset & Cleaning`)
 
----
+To train a natural-sounding Piper voice without robotic artifacts, you need a dataset of **300 short audio clips** (~25–30 minutes total) paired with a `metadata.csv` file.
 
-### Paso 3: Preprocesar y Entrenar la Voz (Pestaña `3. Entrenamiento`)
+#### 1.1. Prepare your reference clip
+- Obtain a clean **10–30 second** recording of the target voice (no background music, no echo, no abrupt cuts).
+- Recommended format: `.wav` mono PCM 16-bit (22.05 kHz or 44.1 kHz).
+- Write down the **exact transcription** (word for word, with punctuation) of what is spoken in that clip.
 
-1. Verifica los parámetros superiores:
-   - **Voz Activa**: Selecciona o escribe el identificador de tu voz.
-   - **Épocas Máximas**: Para español (`davefx`), el modelo base parte de la época `9.999`; sumar entre `+1.500` y `+4.000` épocas suele dar el mejor resultado (ej: `11700` a `14000`).
-   - **Batch Size**: Recomendado `8` en 8 GB VRAM y `4` en 6 GB VRAM (puedes aplicarlo automáticamente desde la pestaña 1).
-2. Selecciona el **Idioma / Modelo Base** que coincida con el idioma de tus 300 frases (`Español`, `English US`, `English UK`, `Português BR`, `Français`, `Deutsch`, `Italiano` o `中文`).
-   - Puedes descargarlo antes pulsando **⬇ Descargar Modelo Base** (verás un aviso con el tamaño ~750 MB y el tiempo estimado de 1–5 min) o dejar que se descargue bajo demanda al iniciar el entrenamiento.
-   - Cuando ya está disponible, el botón cambia a **✔ Modelo Base Listo**.
-3. Pulsa **1. Preprocesar Dataset** y espera a que finalice la fonemización (`dataset.jsonl` y `config.json`).
-4. Pulsa **2. Iniciar / Reanudar Entrenamiento**:
-   - Se guardan checkpoints automáticamente cada 50 épocas.
-   - Puedes detener de forma segura en cualquier momento con **Detener Seguro (Ctrl+C)** y reanudar más tarde desde el último checkpoint.
-   - Al terminar, sonará la fanfarria de finalización.
-
----
-
-### Paso 4: Exportar a ONNX y Probar la Voz (Pestaña `4. Exportar y Probar Voz`)
-
-1. Pulsa **Buscar Checkpoints** y selecciona el checkpoint deseado (normalmente el último guardado).
-2. Pulsa **Exportar a ONNX**: generará el archivo `.onnx` y su configuración `.onnx.json` listos para usar en producción.
-3. Escribe una frase de prueba, ajusta si quieres los parámetros de calibración acústica y pulsa **▶ Sintetizar y Reproducir**:
-   - **`length scale`** (velocidad/ritmo; valor base recomendado: `1.20`).
-   - **`noise w`** (articulación fonética; valor base recomendado: `0.95`).
-   - **`sentence silence`** (pausa entre frases; valor base recomendado: `0.35s`).
+#### 1.2. Open the Audio Generator (Qwen3-TTS Studio)
+1. In Tab **2. Dataset & Cleaning**, click **🎙️ Create Audios with Qwen3 / Fish Speech**.
+2. Fill in the left panel:
+   - **Voice Generation Engine**: Keep **`Qwen3-TTS 1.7B (Máxima Calidad)`** (~4.7 GB VRAM; choose `0.6B` if you have less VRAM or want faster generation). *On first use, the model downloads automatically from HuggingFace — no token required.*
+   - **Voice ID name**: Short lowercase identifier without special characters (e.g., `my_narrator`).
+   - **Reference WAV Audio**: Select your clean 10–30 s `.wav` clip.
+   - **Output Folder**: Auto-filled (e.g., `...\Voz my_narrator`). Change it if desired.
+   - **Text spoken in the Reference Audio**: Paste the exact transcription of your reference clip.
+3. **Load the 300 sentences** in the right panel:
+   - Use the included **`300_frases_entrenamiento.txt`** template (Spanish) or load your own UTF-8 `.txt` file with **1 sentence per line** in your target language.
+4. Click **🚀 Start Generation**.
+   - The app sequentially generates all 300 `.wav` files and builds `metadata.csv`.
+   - **Safe resume**: If generation stops partway through, click **Start Generation** again with *"Overwrite existing audios"* **unchecked** — already-created `.wav` files are skipped automatically.
+   - When done, the fanfare plays and you can load the dataset straight into Tab 2.
 
 ---
 
-## ⚠️ Uso Responsable
+### Step 2: Validate & Clean Silences (Tab `2. Dataset & Cleaning`)
 
-Esta herramienta está diseñada para proyectos creativos, accesibilidad, locución y aplicaciones personales (como sistemas de karaoke o asistentes locales). **Clona únicamente voces para las que tengas permiso o consentimiento expreso.** El autor no se hace responsable del uso indebido del software.
+1. Select the folder containing your 300 `.wav` files and `metadata.csv`.
+2. Click **Verify Dataset** to confirm all clips are present and `metadata.csv` has no formatting errors.
+3. Click **Start Audio Cleaning**:
+   - Converts all `.wav` files listed in `metadata.csv` to **22.05 kHz, Mono, PCM 16-bit** and trims leading/trailing dead silences using FFmpeg.
+   - Saves the cleaned clips to `limpios/` and automatically excludes any reference audio file so it never triggers an extra-file warning during preprocessing.
 
-## 📄 Licencia
+---
 
-Distribuido bajo licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+### Step 3: Preprocess & Train the Voice (Tab `3. Training`)
+
+1. Check the top settings:
+   - **Active Voice**: Select or enter your voice ID.
+   - **Max Epochs**: For Spanish (`davefx`), the base checkpoint starts at epoch `9,999`; adding `+1,500` to `+4,000` epochs usually gives the best result (e.g., `11700` to `14000`).
+   - **Batch Size**: Recommended `8` for 8 GB VRAM and `4` for 6 GB VRAM (can be applied automatically from Tab 1).
+2. Select the **Voice Language / Base Model** matching the language of your 300 sentences (`Español`, `English US`, `English UK`, `Português BR`, `Français`, `Deutsch`, `Italiano`, or `中文`).
+   - Click **⬇ Download Base Model** to download it manually beforehand (shows a notice with ~750 MB size and 1–5 min estimate), or let it download on demand when you start training.
+   - Once downloaded, the button turns green (**✔ Base Model Ready**).
+3. Click **1. Preprocess Dataset** and wait for phonemization to finish (`dataset.jsonl` and `config.json`).
+4. Click **2. Start / Resume Training**:
+   - Checkpoints are saved automatically every 50 epochs.
+   - Click **Safe Stop (Ctrl+C)** at any time and resume later from the latest checkpoint.
+   - A victory fanfare plays when training completes.
+
+---
+
+### Step 4: Export to ONNX & Test the Voice (Tab `4. Export & Test Voice`)
+
+1. Click **Search Checkpoints** and pick a checkpoint (usually the latest epoch).
+2. Click **Export to ONNX** to generate the `.onnx` model and `.onnx.json` config ready for production.
+3. Type a test sentence, tweak the acoustic sliders if needed, and click **▶ Synthesize & Play**:
+   - **`length scale`** (speaking speed/pacing; recommended default: `1.20`).
+   - **`noise w`** (phoneme articulation; recommended default: `0.95`).
+   - **`sentence silence`** (pause between sentences; recommended default: `0.35s`).
+
+---
+
+## ⚠️ Responsible Use
+
+This tool is intended for creative projects, accessibility, voiceovers, and personal local applications (such as karaoke announcements or home assistants). **Only clone voices for which you have explicit permission or consent.** The author is not responsible for misuse of this software.
+
+## 📄 License
+
+Distributed under the **MIT License**. See [LICENSE](LICENSE) for more details.
